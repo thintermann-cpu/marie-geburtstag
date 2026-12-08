@@ -60,42 +60,49 @@
       padding-top: 18px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 28px;
     }
 
-    /* Header & Countdown */
-    .hero {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 52px 22px 24px;
-      box-shadow: var(--shadow);
-      position: relative;
+    /* Birthday intro — outside countdown card */
+    .intro {
       text-align: center;
+      padding: 12px 8px 4px;
     }
 
     .birthday-title {
       font-family: "Cormorant Garamond", Georgia, serif;
       font-weight: 500;
-      font-size: clamp(2.3rem, 7vw, 3.4rem);
+      font-size: clamp(2.9rem, 9vw, 4.2rem);
       color: #A86448;
-      line-height: 1.08;
-      margin-bottom: 8px;
+      line-height: 1.05;
+      margin: 0 0 18px;
       letter-spacing: 0.01em;
     }
 
     .eyebrow {
-      font-size: 0.72rem;
-      letter-spacing: 0.22em;
+      font-size: clamp(0.82rem, 2.4vw, 0.95rem);
+      letter-spacing: 0.28em;
       text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 6px;
+      margin: 0;
+    }
+
+    /* Countdown card */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 22px 24px;
+      box-shadow: var(--shadow);
+      position: relative;
+      text-align: center;
+      margin-top: 8px;
     }
 
     .hero-app-title {
       font-size: 1.25rem;
       color: var(--text);
-      margin-top: 8px;
+      margin-top: 0;
       margin-bottom: 4px;
     }
 
@@ -526,7 +533,7 @@
         background: #fff !important;
         padding: 0 !important;
       }
-      .hero, .grid-2, .card-header, .studio-controls, .palette-bar, .studio-footer, .modal-backdrop {
+      .intro, .hero, .grid-2, .card-header, .studio-controls, .palette-bar, .studio-footer, .modal-backdrop {
         display: none !important;
       }
       .container, .card, .canvas-viewport {
@@ -552,11 +559,15 @@
 </head>
 <body>
   <div class="container">
-    <!-- HERO & COUNTDOWN -->
-    <header class="hero">
-      <button class="date-btn" id="open-date-modal" title="Datum anpassen">📅 Datum</button>
+    <!-- BIRTHDAY INTRO (outside countdown card) -->
+    <header class="intro">
       <h1 class="birthday-title">Happy Birthday Marie!</h1>
       <div class="eyebrow">Einatmen · Ausatmen · Loslassen</div>
+    </header>
+
+    <!-- COUNTDOWN CARD -->
+    <section class="hero">
+      <button class="date-btn" id="open-date-modal" title="Datum anpassen">📅 Datum</button>
       <h2 class="hero-app-title">Deine digitale Auszeit</h2>
       <p class="hero-sub" id="target-subtitle">Bis zu Deinem Yoga-Wochenende (Pfingsten · 14.–17. Mai 2027)</p>
       <div class="countdown-grid">
@@ -565,7 +576,7 @@
         <div class="cd-box"><div class="cd-num" id="cd-mins">0</div><div class="cd-label">Minuten</div></div>
         <div class="cd-box"><div class="cd-num" id="cd-secs">0</div><div class="cd-label">Sekunden</div></div>
       </div>
-    </header>
+    </section>
 
     <!-- UPPER GRID: BREATHING + 160-CARD ORACLE -->
     <div class="grid-2">

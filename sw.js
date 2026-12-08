@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yoga-auszeit-v2';
+const CACHE_NAME = 'yoga-auszeit-v3';
 const ASSETS = [
   './',
   './index.html',
