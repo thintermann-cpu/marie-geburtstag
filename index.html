@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Deine digitale Auszeit</title>
+  <title>Happy Birthday Marie! – Deine digitale Auszeit</title>
 
   <!-- PWA & Mobile App Meta -->
   <link rel="manifest" href="./manifest.json" />
@@ -13,6 +13,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Auszeit" />
+
+  <!-- Matching Card Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -63,10 +68,20 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 24px 22px;
+      padding: 52px 22px 24px;
       box-shadow: var(--shadow);
       position: relative;
       text-align: center;
+    }
+
+    .birthday-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(2.3rem, 7vw, 3.4rem);
+      color: #A86448;
+      line-height: 1.08;
+      margin-bottom: 8px;
+      letter-spacing: 0.01em;
     }
 
     .eyebrow {
@@ -77,9 +92,10 @@
       margin-bottom: 6px;
     }
 
-    .hero h1 {
-      font-size: clamp(1.7rem, 4vw, 2.35rem);
+    .hero-app-title {
+      font-size: 1.25rem;
       color: var(--text);
+      margin-top: 8px;
       margin-bottom: 4px;
     }
 
@@ -539,8 +555,9 @@
     <!-- HERO & COUNTDOWN -->
     <header class="hero">
       <button class="date-btn" id="open-date-modal" title="Datum anpassen">📅 Datum</button>
+      <h1 class="birthday-title">Happy Birthday Marie!</h1>
       <div class="eyebrow">Einatmen · Ausatmen · Loslassen</div>
-      <h1>Deine digitale Auszeit</h1>
+      <h2 class="hero-app-title">Deine digitale Auszeit</h2>
       <p class="hero-sub" id="target-subtitle">Bis zu Deinem Yoga-Wochenende (Pfingsten · 14.–17. Mai 2027)</p>
       <div class="countdown-grid">
         <div class="cd-box"><div class="cd-num" id="cd-days">0</div><div class="cd-label">Tage</div></div>
