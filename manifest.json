@@ -1,0 +1,20 @@
+{
+  "name": "Deine digitale Auszeit",
+  "short_name": "Auszeit",
+  "description": "Dein persönlicher Yoga-Countdown, Atem-Coach, 160-Karten-Orakel und Ausmal-Atelier.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF6F0",
+  "theme_color": "#C4785B",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Deine digitale Auszeit</title>
+
+  <!-- PWA & Mobile App Meta -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="theme-color" content="#C4785B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Auszeit" />
+
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --surface: #FFFFFF;
+      --surface-soft: #F5EDE2;
+      --accent: #C4785B;
+      --accent-dark: #9E593F;
+      --accent-soft: #EEDAD0;
+      --sand: #D9C3AE;
+      --text: #3E2C23;
+      --muted: #7C6659;
+      --border: #E8DDD1;
+      --radius: 22px;
+      --shadow: 0 10px 30px rgba(62, 44, 35, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) 16px calc(32px + env(safe-area-inset-bottom));
+      background-image:
+        radial-gradient(circle at 8% 4%, rgba(196, 120, 91, 0.10), transparent 34%),
+        radial-gradient(circle at 92% 14%, rgba(217, 195, 174, 0.25), transparent 36%);
+    }
+
+    h1, h2, h3, .serif {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Header & Countdown */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+      text-align: center;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.7rem, 4vw, 2.35rem);
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    .date-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .date-btn:hover { background: var(--accent-soft); }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(64px, 110px));
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .cd-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 6px;
+    }
+
+    .cd-num {
+      font-family: Georgia, serif;
+      font-size: clamp(1.5rem, 4vw, 2.1rem);
+      color: var(--accent-dark);
+      line-height: 1.1;
+    }
+
+    .cd-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Two-column upper grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-header h2 {
+      font-size: 1.3rem;
+      color: var(--text);
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pill.active, .pill:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--accent-dark); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-soft:hover { background: var(--accent-soft); }
+
+    /* Breathing Coach */
+    .breath-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0;
+      min-height: 215px;
+    }
+
+    .breath-ring {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(196,120,91,0.22) 0%, rgba(196,120,91,0.08) 70%);
+      border: 2px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 4s ease-in-out, background 0.5s;
+      transform: scale(0.84);
+      text-align: center;
+      padding: 12px;
+    }
+
+    .breath-phase {
+      font-family: Georgia, serif;
+      font-size: 1.05rem;
+      color: var(--accent-dark);
+    }
+    .breath-sec {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .breath-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* 3D Oracle Card */
+    .oracle-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .today-badge {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: none;
+    }
+    .today-badge.show { display: inline-block; }
+
+    .oracle-scene {
+      perspective: 1000px;
+      min-height: 205px;
+      cursor: pointer;
+    }
+
+    .oracle-card-3d {
+      position: relative;
+      width: 100%;
+      min-height: 205px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .oracle-card-3d.flipped { transform: rotateY(180deg); }
+
+    .oracle-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 18px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .oracle-front {
+      background: linear-gradient(145deg, #F5E8DC 0%, #EAD4C2 100%);
+      color: var(--accent-dark);
+    }
+
+    .oracle-back {
+      background: var(--surface-soft);
+      transform: rotateY(180deg);
+      justify-content: space-between;
+    }
+
+    .oracle-cat {
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .oracle-text {
+      font-family: Georgia, serif;
+      font-size: 1.05rem;
+      color: var(--text);
+      margin: 10px 0;
+      line-height: 1.5;
+    }
+
+    .oracle-num {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .oracle-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Coloring Studio */
+    .studio-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--surface-soft);
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+    .slider-group input[type="range"] {
+      accent-color: var(--accent);
+      width: 110px;
+    }
+
+    .palette-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 6px 0;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px var(--border);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .swatch.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2px var(--text);
+    }
+
+    .color-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .color-picker-wrap input[type="color"] {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    .canvas-viewport {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: auto;
+      max-height: 620px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    #art-svg {
+      width: 100%;
+      max-width: 540px;
+      height: auto;
+      display: block;
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #art-svg .paintable {
+      cursor: pointer;
+      transition: opacity 0.12s;
+    }
+    #art-svg .paintable:hover { opacity: 0.85; }
+
+    .studio-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .check-label input { accent-color: var(--accent); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(62, 44, 35, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 22px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal input[type="datetime-local"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    /* Clean DIN A4 Print Layout */
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      .hero, .grid-2, .card-header, .studio-controls, .palette-bar, .studio-footer, .modal-backdrop {
+        display: none !important;
+      }
+      .container, .card, .canvas-viewport {
+        display: block !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      #art-svg {
+        transform: none !important;
+        width: 185mm !important;
+        max-width: 185mm !important;
+        margin: 0 auto !important;
+      }
+      body.print-bw #art-svg .paintable {
+        fill: #FFFFFF !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HERO & COUNTDOWN -->
+    <header class="hero">
+      <button class="date-btn" id="open-date-modal" title="Datum anpassen">📅 Datum</button>
+      <div class="eyebrow">Einatmen · Ausatmen · Loslassen</div>
+      <h1>Deine digitale Auszeit</h1>
+      <p class="hero-sub" id="target-subtitle">Bis zu Deinem Yoga-Wochenende (Pfingsten · 14.–17. Mai 2027)</p>
+      <div class="countdown-grid">
+        <div class="cd-box"><div class="cd-num" id="cd-days">0</div><div class="cd-label">Tage</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-hours">0</div><div class="cd-label">Stunden</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-mins">0</div><div class="cd-label">Minuten</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-secs">0</div><div class="cd-label">Sekunden</div></div>
+      </div>
+    </header>
+
+    <!-- UPPER GRID: BREATHING + 160-CARD ORACLE -->
+    <div class="grid-2">
+      <!-- Breathing Coach -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Atem-Pause</h2>
+          <div class="pill-row" id="breath-modes">
+            <button class="pill active" data-mode="calm">Sanft (4-6)</button>
+            <button class="pill" data-mode="box">Box (4-4-4-4)</button>
+            <button class="pill" data-mode="sleep">Ruhe (4-7-8)</button>
+          </div>
+        </div>
+        <div class="breath-stage">
+          <div class="breath-ring" id="breath-ring">
+            <div class="breath-phase" id="breath-phase">Bereit</div>
+            <div class="breath-sec" id="breath-sec">•</div>
+          </div>
+        </div>
+        <div class="breath-controls">
+          <button class="btn" id="breath-toggle">▶ Atemübung starten</button>
+          <button class="btn btn-soft" id="sound-toggle">🔔 Klangschale: An</button>
+        </div>
+      </section>
+
+      <!-- 160-Card Oracle -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Tages-Orakel</h2>
+          <span class="today-badge" id="today-badge">Heute gezogen ✨</span>
+        </div>
+        <div class="oracle-meta">
+          <span id="oracle-progress">Karte 0 von 160 · Noch 160 ungelesen</span>
+          <button class="pill" id="oracle-reset" title="Alle 160 Karten neu mischen">Neu mischen</button>
+        </div>
+        <div class="oracle-scene" id="oracle-scene">
+          <div class="oracle-card-3d" id="oracle-card">
+            <div class="oracle-face oracle-front">
+              <div style="font-size:2rem;margin-bottom:8px;">✦</div>
+              <div class="serif" style="font-size:1.15rem;">Tippe für Deinen Impuls</div>
+              <div style="font-size:0.8rem;margin-top:6px;opacity:0.8;">160 Karten · Ohne Wiederholung</div>
+            </div>
+            <div class="oracle-face oracle-back">
+              <div class="oracle-cat" id="oracle-cat">Kategorie</div>
+              <div class="oracle-text" id="oracle-text">Dein Impuls erscheint hier.</div>
+              <div class="oracle-num" id="oracle-num">#1</div>
+            </div>
+          </div>
+        </div>
+        <div class="oracle-actions">
+          <button class="btn" id="draw-card-btn">✨ Neue Karte ziehen</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- CREATIVE HIGH-DETAIL COLORING STUDIO -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Kreativ- &amp; Ausmal-Atelier</h2>
+        <div class="pill-row" id="style-pills">
+          <button class="pill active" data-style="mandala">Mandala</button>
+          <button class="pill" data-style="mountains">Berglandschaft</button>
+          <button class="pill" data-style="ocean">Meer &amp; Mond</button>
+          <button class="pill" data-style="zen">Zen-Garten</button>
+          <button class="pill" data-style="forest">Traumwald</button>
+        </div>
+      </div>
+
+      <div class="studio-controls">
+        <div class="control-row">
+          <button class="btn" id="gen-btn">🎲 Neues Unikat würfeln</button>
+
+          <div class="slider-group">
+            <label for="detail-range">Detailgrad: <strong id="detail-val">4</strong></label>
+            <input type="range" id="detail-range" min="1" max="5" value="4" />
+          </div>
+
+          <div class="slider-group" id="sym-wrap">
+            <label for="sym-range">Achsen: <strong id="sym-val">12</strong></label>
+            <input type="range" id="sym-range" min="6" max="16" step="2" value="12" />
+          </div>
+
+          <div class="pill-row" id="frame-wrap" style="display:none;">
+            <button class="pill active" data-frame="arch">Boho-Bogen</button>
+            <button class="pill" data-frame="circle">Medaillon</button>
+            <button class="pill" data-frame="rect">Hochformat</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="palette-bar" id="palette-bar"></div>
+          <div class="pill-row">
+            <button class="pill active" data-zoom="1">100%</button>
+            <button class="pill" data-zoom="1.5">150%</button>
+            <button class="pill" data-zoom="2">200%</button>
+            <button class="pill" id="undo-btn">↩ Rückgängig</button>
+            <button class="pill" id="clear-btn">🧹 Leeren</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-viewport">
+        <svg id="art-svg" viewBox="0 0 600 760" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <div class="studio-footer">
+        <label class="check-label">
+          <input type="checkbox" id="print-color-check" />
+          Meine Farben mitdrucken (sonst reines S/W-Ausmalbild)
+        </label>
+        <div class="pill-row">
+          <button class="btn btn-soft" id="save-svg-btn">⬇ Als SVG speichern</button>
+          <button class="btn" id="print-btn">🖨️ Als A4 drucken / PDF</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- DATE MODAL -->
+  <div class="modal-backdrop" id="date-modal">
+    <div class="modal">
+      <h3>Datum anpassen</h3>
+      <p style="font-size:0.84rem;color:var(--muted);">Wähle schnell ein Pfingst-Datum oder trage deinen Wunschtermin ein:</p>
+      <div class="pill-row">
+        <button class="pill" data-quick="2027-05-14T15:00">Fr, 14. Mai 2027</button>
+        <button class="pill" data-quick="2027-05-15T10:00">Sa, 15. Mai 2027</button>
+      </div>
+      <input type="datetime-local" id="date-input" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-soft" id="close-date-modal">Abbrechen</button>
+        <button class="btn" id="save-date-btn">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ======================== 1. PWA SERVICE WORKER ======================== */
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    /* ======================== 2. COUNTDOWN ======================== */
+    const DEFAULT_DATE = '2027-05-14T15:00';
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramDate = urlParams.get('date');
+
+    function getTargetDateStr() {
+      if (paramDate && /^\d{4}-\d{2}-\d{2}/.test(paramDate)) {
+        return paramDate.includes('T') ? paramDate : `${paramDate}T15:00`;
+      }
+      return localStorage.getItem('auszeit_target_date') || DEFAULT_DATE;
+    }
+
+    let targetDateStr = getTargetDateStr();
+
+    function updateCountdown() {
+      const target = new Date(targetDateStr).getTime();
+      const diff = Math.max(0, target - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById('cd-days').textContent = d;
+      document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+      const dObj = new Date(targetDateStr);
+      if (!isNaN(dObj)) {
+        const formatted = dObj.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' });
+        document.getElementById('target-subtitle').textContent = `Bis zu Deinem Yoga-Wochenende (${formatted})`;
+      }
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    const dateModal = document.getElementById('date-modal');
+    const dateInput = document.getElementById('date-input');
+    document.getElementById('open-date-modal').onclick = () => {
+      dateInput.value = targetDateStr.slice(0, 16);
+      dateModal.classList.add('open');
+    };
+    document.getElementById('close-date-modal').onclick = () => dateModal.classList.remove('open');
+    dateModal.querySelectorAll('[data-quick]').forEach(btn => {
+      btn.onclick = () => { dateInput.value = btn.dataset.quick; };
+    });
+    document.getElementById('save-date-btn').onclick = () => {
+      if (dateInput.value) {
+        targetDateStr = dateInput.value;
+        localStorage.setItem('auszeit_target_date', targetDateStr);
+        updateCountdown();
+      }
+      dateModal.classList.remove('open');
+    };
+
+    /* ======================== 3. BREATHING COACH + SINGING BOWL ======================== */
+    const BREATH_MODES = {
+      calm:  [{ label: 'Einatmen', sec: 4, scale: 1.15 }, { label: 'Ausatmen', sec: 6, scale: 0.78 }],
+      box:   [{ label: 'Einatmen', sec: 4, scale: 1.15 }, { label: 'Halten', sec: 4, scale: 1.15 }, { label: 'Ausatmen', sec: 4, scale: 0.78 }, { label: 'Halten', sec: 4, scale: 0.78 }],
+      sleep: [{ label: 'Einatmen', sec: 4, scale: 1.15 }, { label: 'Halten', sec: 7, scale: 1.15 }, { label: 'Ausatmen', sec: 8, scale: 0.78 }]
+    };
+
+    let breathMode = 'calm';
+    let breathRunning = false;
+    let soundOn = true;
+    let breathTimer = null;
+    let phaseIdx = 0;
+    let secLeft = 0;
+    let audioCtx = null;
+
+    function playBowl(freq = 396) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [1, 2.756].forEach((mult, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq * mult, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(i === 0 ? 0.14 : 0.04, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 2.9);
+        });
+      } catch (e) {}
+    }
+
+    const breathRing = document.getElementById('breath-ring');
+    const breathPhaseEl = document.getElementById('breath-phase');
+    const breathSecEl = document.getElementById('breath-sec');
+
+    function startPhase() {
+      const steps = BREATH_MODES[breathMode];
+      const step = steps[phaseIdx % steps.length];
+      secLeft = step.sec;
+      breathPhaseEl.textContent = step.label;
+      breathSecEl.textContent = secLeft;
+      breathRing.style.transition = `transform ${step.sec}s ease-in-out`;
+      breathRing.style.transform = `scale(${step.scale})`;
+      playBowl(step.label === 'Einatmen' ? 432 : step.label === 'Ausatmen' ? 324 : 384);
+    }
+
+    function stopBreathing() {
+      breathRunning = false;
+      clearInterval(breathTimer);
+      document.getElementById('breath-toggle').textContent = '▶ Atemübung starten';
+      breathPhaseEl.textContent = 'Bereit';
+      breathSecEl.textContent = '•';
+      breathRing.style.transition = 'transform 0.6s ease';
+      breathRing.style.transform = 'scale(0.84)';
+    }
+
+    document.getElementById('breath-toggle').onclick = () => {
+      if (breathRunning) { stopBreathing(); return; }
+      breathRunning = true;
+      phaseIdx = 0;
+      document.getElementById('breath-toggle').textContent = '⏸ Pause';
+      startPhase();
+      breathTimer = setInterval(() => {
+        secLeft--;
+        if (secLeft <= 0) {
+          phaseIdx++;
+          startPhase();
+        } else {
+          breathSecEl.textContent = secLeft;
+        }
+      }, 1000);
+    };
+
+    document.getElementById('sound-toggle').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔔 Klangschale: An' : '🔕 Klangschale: Aus';
+    };
+
+    document.querySelectorAll('#breath-modes .pill').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#breath-modes .pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        breathMode = btn.dataset.mode;
+        if (breathRunning) { phaseIdx = 0; startPhase(); }
+      };
+    });
+
+    /* ======================== 4. 160-CARD ORACLE ======================== */
+    const ORACLE_CARDS = [
+      // 1–40: Yoga & Körper
+      ["Yoga & Körper", "Lass jetzt bewusst deine Schultern sinken, löse die Zunge vom Gaumen und atme dreimal tief in den Bauch."],
+      ["Yoga & Körper", "Streck beide Arme weit nach oben, greif imaginär nach den Sternen und lass dich mit einem Seufzer nach vorn fallen."],
+      ["Yoga & Körper", "Kreise deine Schultern fünfmal langsam nach hinten – stell dir vor, du legst dabei einen schweren Rucksack ab."],
+      ["Yoga & Körper", "Neige dein rechtes Ohr sanft Richtung Schulter, halte drei tiefe Atemzüge und wechsle dann behutsam die Seite."],
+      ["Yoga & Körper", "Stell beide Füße fest auf den Boden und spüre für 20 Sekunden ganz bewusst den Kontakt zur Erde unter dir."],
+      ["Yoga & Körper", "Öffne deinen Brustkorb: Verschränke die Hände hinter dem Rücken und zieh die Schulterblätter sanft zusammen."],
+      ["Yoga & Körper", "Gönn deinen Augen 30 Sekunden Pause: Reibe deine Handflächen warm und lege sie sanft über die geschlossenen Augen."],
+      ["Yoga & Körper", "Mini-Twist im Sitzen: Drehe deinen Oberkörper sanft nach rechts, atme tief in die Flanke, dann zur anderen Seite."],
+      ["Yoga & Körper", "Lockere deine Kiefermuskulatur: Öffne den Mund weit wie beim Gähnen und lass alle Anspannung im Gesicht los."],
+      ["Yoga & Körper", "Steh kurz auf und schüttle Hände, Arme und Beine für 15 Sekunden kräftig aus – sofortiger Energie-Reset!"],
+      ["Yoga & Körper", "Katze-Kuh im Sitzen: Mach den Rücken beim Ausatmen ganz rund und heb beim Einatmen sanft dein Brustbein."],
+      ["Yoga & Körper", "Kreise deine Handgelenke und Fußgelenke langsam in beide Richtungen – kleine Gelenke lieben Aufmerksamkeit."],
+      ["Yoga & Körper", "Lege eine Hand auf dein Herz und eine auf deinen Bauch. Spüre 5 Atemzüge lang, wie dein Körper dich trägt."],
+      ["Yoga & Körper", "Balanciere 30 Sekunden auf einem Bein (Baum-Haltung light) – perfekt, um den Kopf sofort zu klären."],
+      ["Yoga & Körper", "Dehn deine Körperseite: Rechter Arm zieht über den Kopf nach links, tief in die Rippen atmen, dann wechseln."],
+      ["Yoga & Körper", "Stell dir vor, ein goldener Faden zieht deinen Scheitel sanft nach oben – spüre sofort mehr Länge in der Wirbelsäule."],
+      ["Yoga & Körper", "Schenk deinen Füßen heute Abend 2 Minuten Aufmerksamkeit: Barfuß gehen oder kurz die Fußsohlen ausstreichen."],
+      ["Yoga & Körper", "Atme vier Sekunden durch die Nase ein und lass die Luft beim Ausatmen mit einem weichen ‚Haaa‘ entweichen."],
+      ["Yoga & Körper", "Mach heute eine halbe Minute die Stellung des Kindes (Balasana) – ein sicherer Hafen mitten im Tag."],
+      ["Yoga & Körper", "Massiere mit den Fingerspitzen sanft deine Schläfen in kleinen Kreisen und entspanne den Punkt zwischen den Augenbrauen."],
+      ["Yoga & Körper", "Streck ein Bein nach vorn, zieh die Zehenspitzen zu dir heran und wecke sanft deine Beinrückseite."],
+      ["Yoga & Körper", "Trink jetzt ganz bewusst ein großes Glas Wasser in kleinen Schlucken – pure Pflege von innen."],
+      ["Yoga & Körper", "Lass deinen Kopf langsam von einer Schulter über das Brustbein zur anderen rollen – ganz ohne Eile."],
+      ["Yoga & Körper", "Öffne deine Hände weit, spreize alle zehn Finger und lass sie dann weich in deinen Schoß sinken."],
+      ["Yoga & Körper", "Atme heute beim Gehen im Rhythmus deiner Schritte: 3 Schritte einatmen, 4 Schritte ausatmen."],
+      ["Yoga & Körper", "Schenk dir heute 5 Minuten Beine-an-die-Wand-Legen (Viparita Karani) – ein Wundermittel für müde Beine."],
+      ["Yoga & Körper", "Spüre deine Sitzbeinhöcker und richte dich von unten nach oben Wirbel für Wirbel ganz entspannt auf."],
+      ["Yoga & Körper", "Streichle mit warmen Händen über deinen Nacken und deine Schultern – bedanke dich still bei deinem Körper."],
+      ["Yoga & Körper", "Mach heute einen bewussten Sonnengruß – oder einfach nur eine weite, dankbare Bewegung Richtung Himmel."],
+      ["Yoga & Körper", "Lass beim nächsten Ausatmen bewusst die Bauchdecke weich werden. Du musst nichts festhalten."],
+      ["Yoga & Körper", "Klopfe sanft mit den Fingerspitzen auf dein Brustbein – das aktiviert Ruhe und frische Energie zugleich."],
+      ["Yoga & Körper", "Hebe beim Einatmen die Schultern hoch zu den Ohren und lass sie beim Ausatmen schwer fallen. Dreimal wiederholen."],
+      ["Yoga & Körper", "Dehne sanft deine Unterarme, indem du die Handfläche nach vorn schiebst und die Finger leicht heranziehst."],
+      ["Yoga & Körper", "Schließe kurz die Augen und wandere mit deiner Aufmerksamkeit wie ein warmer Lichtstrahl von den Zehen bis zum Kopf."],
+      ["Yoga & Körper", "Mach heute einen bewussten Spaziergang ohne Ziel – nur um Luft, Licht und Bewegung zu spüren."],
+      ["Yoga & Körper", "Lächle beim nächsten tiefen Atemzug ganz sanft in dich hinein. Dein Nervensystem spürt das sofort."],
+      ["Yoga & Körper", "Lockere deine Hüften mit langsamen, weichen Kreisen im Stehen – dort sammelt sich oft unbemerkter Alltagsstress."],
+      ["Yoga & Körper", "Leg dich heute Abend vor dem Einschlafen kurz wie ein Seestern aufs Bett und atme alle Restspannung aus."],
+      ["Yoga & Körper", "Bewege deine Wirbelsäule heute einmal in alle 4 Richtungen: Strecken, Beugen, Seitneige und sanfte Drehung."],
+      ["Yoga & Körper", "Hör heute genau hin: Braucht dein Körper gerade eher sanfte Ruhe oder belebende Bewegung?"],
+
+      // 41–80: Achtsamkeit & Reflexion
+      ["Achtsamkeit & Reflexion", "Was war heute ein ganz kleiner Moment, der sich überraschend gut angefühlt hat?"],
+      ["Achtsamkeit & Reflexion", "Welche eine Sache darfst du heute bewusst von deiner To-do-Liste streichen – ganz ohne schlechtes Gewissen?"],
+      ["Achtsamkeit & Reflexion", "Nimm dir 60 Sekunden und benenne im Stillen drei Dinge, die du gerade hörst, siehst und spürst."],
+      ["Achtsamkeit & Reflexion", "Wenn dein heutiger Tag eine Farbe hätte – welche wäre es, und welche Farbe wünschst du dir für heute Abend?"],
+      ["Achtsamkeit & Reflexion", "Genieße dein nächstes Heißgetränk heute für 2 Minuten komplett ohne Handy – nur Wärme, Duft und Geschmack."],
+      ["Achtsamkeit & Reflexion", "Worauf bist du in den letzten Wochen stolz, auch wenn es niemand sonst bemerkt hat?"],
+      ["Achtsamkeit & Reflexion", "Erlaube dir heute, eine Aufgabe nur zu 80 % statt zu 100 % zu erledigen. Gut genug ist oft perfekt."],
+      ["Achtsamkeit & Reflexion", "Welcher Gedanke raubt dir gerade Energie – und was passiert, wenn du ihn für heute einfach parkst?"],
+      ["Achtsamkeit & Reflexion", "Schau heute einmal bewusst für eine Minute in den Himmel und beobachte Wolken, Licht oder Sterne."],
+      ["Achtsamkeit & Reflexion", "Was tut deiner Seele im Moment am meisten gut: Stille, Musik, Natur oder ein gutes Gespräch?"],
+      ["Achtsamkeit & Reflexion", "Sag heute einmal ganz freundlich ‚Nein‘ zu etwas, das dir nicht gut tut – und damit ‚Ja‘ zu dir selbst."],
+      ["Achtsamkeit & Reflexion", "Welches Geräusch beruhigt dich sofort? Hol es dir heute für ein paar Minuten bewusst in den Tag."],
+      ["Achtsamkeit & Reflexion", "Notiere gedanklich drei kleine Dinge, für die du heute wirklich dankbar bist."],
+      ["Achtsamkeit & Reflexion", "Stell dir vor, du wärst deine eigene beste Freundin: Welchen liebevollen Rat würdest du dir heute geben?"],
+      ["Achtsamkeit & Reflexion", "Lege dein Handy heute Abend 30 Minuten früher weg als sonst und schenk dir echte Abendruhe."],
+      ["Achtsamkeit & Reflexion", "Was bringt dich zuverlässig zum Lächeln, selbst an einem vollen Tag?"],
+      ["Achtsamkeit & Reflexion", "Du musst nicht alles heute lösen. Manches klärt sich am besten, wenn man es kurz ruhen lässt."],
+      ["Achtsamkeit & Reflexion", "Wann hast du dich zuletzt vollkommen im Moment verloren – ohne an gestern oder morgen zu denken?"],
+      ["Achtsamkeit & Reflexion", "Achte heute beim Essen auf den allerersten Bissen und schmecke ihn ganz bewusst."],
+      ["Achtsamkeit & Reflexion", "Welche kleine Gewohnheit schenkt dir im Alltag erstaunlich viel Ruhe?"],
+      ["Achtsamkeit & Reflexion", "Stille ist kein leeres Nichts – sie ist der Raum, in dem neue Kraft entsteht."],
+      ["Achtsamkeit & Reflexion", "Welche Stärke von dir hat dir in diesem Jahr schon oft weitergeholfen?"],
+      ["Achtsamkeit & Reflexion", "Atme heute vor jeder neuen Aufgabe einmal bewusst ein und aus – ein kleiner Reset zwischen zwei Terminen."],
+      ["Achtsamkeit & Reflexion", "Was möchtest du in den nächsten Tagen mehr fühlen: Leichtigkeit, Klarheit, Wärme oder Ruhe?"],
+      ["Achtsamkeit & Reflexion", "Du darfst langsamer machen, auch wenn die Welt um dich herum schnell läuft."],
+      ["Achtsamkeit & Reflexion", "Welcher Duft erinnert dich sofort an Entspannung oder Urlaub?"],
+      ["Achtsamkeit & Reflexion", "Beobachte heute deine Gedanken wie vorbeiziehende Wolken – du musst nicht auf jede Wolke aufspringen."],
+      ["Achtsamkeit & Reflexion", "Was wäre heute ein Mini-Luxus für dich, der nichts kostet und nur 5 Minuten dauert?"],
+      ["Achtsamkeit & Reflexion", "Vertraue darauf, dass du genau im richtigen Tempo unterwegs bist."],
+      ["Achtsamkeit & Reflexion", "Welchen Satz würdest du dir gern auf einen kleinen Zettel an den Spiegel kleben?"],
+      ["Achtsamkeit & Reflexion", "Pause machen ist kein Zeitverlust – es ist das Auftanken, das alles andere erst schön macht."],
+      ["Achtsamkeit & Reflexion", "Welche Person oder welcher Ort gibt dir das Gefühl, einfach ganz du selbst sein zu dürfen?"],
+      ["Achtsamkeit & Reflexion", "Lass heute Perfektionismus vor der Tür stehen und mach Platz für Neugier und Leichtigkeit."],
+      ["Achtsamkeit & Reflexion", "Spüre heute Abend beim Zudecken ganz bewusst die Weichheit und Wärme – der Tag darf jetzt losgelassen werden."],
+      ["Achtsamkeit & Reflexion", "Was möchtest du in diesem neuen Lebensjahr öfter für dich selbst tun?"],
+      ["Achtsamkeit & Reflexion", "Kleine Schritte in Richtung Ruhe zählen genauso wie große Auszeiten."],
+      ["Achtsamkeit & Reflexion", "Wenn du heute 15 Minuten komplett geschenkt bekämst – wofür würdest du sie nur für dich nutzen?"],
+      ["Achtsamkeit & Reflexion", "Schönheit steckt oft im Unscheinbaren: ein Sonnenstrahl auf dem Boden, ein ruhiger Morgen, ein tiefer Atemzug."],
+      ["Achtsamkeit & Reflexion", "Erinnere dich heute daran: Dein Wert hängt nicht davon ab, wie viel du erledigst."],
+      ["Achtsamkeit & Reflexion", "Atme Ruhe ein, atme Eile aus. Alles Wichtige hat heute genug Zeit."],
+
+      // 81–120: Vorfreude & Auszeit
+      ["Vorfreude & Auszeit", "Stell dir jetzt schon vor: Kein Wecker, kein Zeitdruck – nur deine Yogamatte und ein ruhiger Morgen."],
+      ["Vorfreude & Auszeit", "Ein ganzes Wochenende, an dem du dich um niemanden kümmern musst – außer um dich selbst."],
+      ["Vorfreude & Auszeit", "Vorfreude ist die halbe Erholung: Auf welchen Moment deines Yoga-Wochenendes freust du dich am meisten?"],
+      ["Vorfreude & Auszeit", "Bald heißt es: Handy auf Flugmodus, Schultern runter und einfach nur im Moment ankommen."],
+      ["Vorfreude & Auszeit", "Denk an den ersten tiefen Atemzug auf der Matte, wenn der Alltag kilometerweit weg ist."],
+      ["Vorfreude & Auszeit", "Pack schon mal gedanklich deine gemütlichsten Socken und deine liebste Yoga-Leggings ein."],
+      ["Vorfreude & Auszeit", "Dein wohlverdientes Pfingst-Highlight rückt jeden Tag ein Stück näher!"],
+      ["Vorfreude & Auszeit", "Freu dich auf lange, entspannte Savasanas, bei denen niemand ruft und nichts drängt."],
+      ["Vorfreude & Auszeit", "Vielleicht ein gutes Buch, ein warmer Tee zwischen den Sessions und ganz viel Zeit für dich."],
+      ["Vorfreude & Auszeit", "Dieses Wochenende gehört zu 100 % dir – ohne Verpflichtungen, ohne Planung, nur Genießen."],
+      ["Vorfreude & Auszeit", "Stell dir den Moment vor, wenn du ankommst, deine Tasche abstellst und merkst: Jetzt beginnt meine Auszeit."],
+      ["Vorfreude & Auszeit", "Morgens sanft in den Tag fließen, mittags einfach die Seele baumeln lassen, abends tief entspannen."],
+      ["Vorfreude & Auszeit", "Du hast dir diese Auszeit nicht nur gewünscht – du hast sie dir von Herzen verdient."],
+      ["Vorfreude & Auszeit", "Ein kleiner Tipp für die Vorfreude: Überleg dir ein Wort als Motto für dein Yoga-Wochenende."],
+      ["Vorfreude & Auszeit", "Bald darfst du den ganzen Tag in gemütlicher Kleidung verbringen – und es ist ausdrücklich erwünscht."],
+      ["Vorfreude & Auszeit", "Stell dir vor, wie leicht sich dein Kopf nach einem ganzen Wochenende voller Bewegung und Stille anfühlt."],
+      ["Vorfreude & Auszeit", "Pfingsten wird dieses Jahr dein persönlicher Reset-Knopf für Körper, Geist und Seele."],
+      ["Vorfreude & Auszeit", "Kein Kochen, kein Organisieren, kein ‚Was müssen wir noch erledigen?‘ – einfach nur ankommen."],
+      ["Vorfreude & Auszeit", "Freu dich auf neue Yoga-Impulse, tiefe Dehnungen und das wunderbare Gefühl nach einer guten Praxis."],
+      ["Vorfreude & Auszeit", "Ein Wochenende, das sich anfühlt wie eine ganze Woche Urlaub."],
+      ["Vorfreude & Auszeit", "Stell dir den Duft von frischer Luft, warmem Tee und purer Entspannung vor."],
+      ["Vorfreude & Auszeit", "Jeder Tag auf dem Countdown bringt dich näher an deine wohlverdiente Ich-Zeit."],
+      ["Vorfreude & Auszeit", "Gönn dir die Vorfreude wie ein kleines Geheimnis, das dich heute durch den Tag trägt."],
+      ["Vorfreude & Auszeit", "Zwischen den Yoga-Einheiten einfach mal nichts tun – auch das ist pure Kunst."],
+      ["Vorfreude & Auszeit", "Vielleicht malst du bis dahin eines der Mandalas aus dieser App aus – als perfekte Einstimmung."],
+      ["Vorfreude & Auszeit", "Denk daran: Zuhause ist alles bestens geregelt. Du darfst mit völlig freiem Kopf losfahren."],
+      ["Vorfreude & Auszeit", "Bald heißt es: Matte ausrollen, Alltag einrollen."],
+      ["Vorfreude & Auszeit", "Freu dich auf ruhige Abende, tiefen Schlaf und das Aufwachen mit neuer Energie."],
+      ["Vorfreude & Auszeit", "Dein Körper freut sich schon jetzt auf jede einzelne Dehnung an diesem Wochenende."],
+      ["Vorfreude & Auszeit", "Nimm dir für dein Retreat vor, mindestens einmal einfach nur dazusitzen und in die Ferne zu schauen."],
+      ["Vorfreude & Auszeit", "Es ist so schön, sich auf etwas zu freuen, das genau zu dir passt."],
+      ["Vorfreude & Auszeit", "Stell dir vor, wie du danach strahlend, geerdet und voller frischer Kraft wieder nach Hause kommst."],
+      ["Vorfreude & Auszeit", "Ein ganzes langes Wochenende nur für deinen Atem, deine Balance und dein Wohlbefinden."],
+      ["Vorfreude & Auszeit", "Lass die Vorfreude heute wie ein kleines Lächeln im Hintergrund mitlaufen."],
+      ["Vorfreude & Auszeit", "Kein Multitasking, kein Zeitplan im Nacken – nur du und dein eigener Rhythmus."],
+      ["Vorfreude & Auszeit", "Wenn es heute mal trubelig wird: Wirf kurz einen Blick auf den Countdown – deine Ruhe wartet schon."],
+      ["Vorfreude & Auszeit", "Freu dich auf inspirierende Begegnungen, wohltuende Stille und ganz viel Wärme."],
+      ["Vorfreude & Auszeit", "Pack Neugier und Leichtigkeit ein – alles andere bleibt einfach zuhause."],
+      ["Vorfreude & Auszeit", "Dein Yoga-Wochenende wird genau so gut, wie du es dir erträumt hast."],
+      ["Vorfreude & Auszeit", "Countdown läuft: Dein persönliches kleines Paradies an Pfingsten wartet auf dich!"],
+
+      // 121–160: Von Herzen
+      ["Von Herzen", "Wir sind so froh, dass es dich gibt – danke für all die Wärme, die du jeden Tag in unser Leben bringst."],
+      ["Von Herzen", "Alles Liebe zum Geburtstag! Möge dein neues Lebensjahr voller Gesundheit, Ruhe und strahlender Momente sein."],
+      ["Von Herzen", "Du leistest jeden Tag so viel für alle um dich herum – jetzt bist endlich einmal du an der Reihe!"],
+      ["Von Herzen", "Wir bewundern, wie du Alltag, Herz und Stärke so mühelos unter einen Hut bekommst."],
+      ["Von Herzen", "Du machst unser Zuhause zu einem Ort voller Geborgenheit und Lachen. Danke dafür!"],
+      ["Von Herzen", "Mögen sich in diesem Jahr noch viele weitere deiner Herzenswünsche erfüllen."],
+      ["Von Herzen", "Schön, dass du genau so bist, wie du bist – einzigartig, warmherzig und wundervoll."],
+      ["Von Herzen", "Wir wünschen dir unzählige Momente, in denen du einfach nur glücklich durchatmen kannst."],
+      ["Von Herzen", "Danke für deine Geduld, dein offenes Ohr und dein ansteckendes Lächeln."],
+      ["Von Herzen", "Du verdienst nicht nur ein Yoga-Wochenende, sondern jede einzelne kleine Auszeit dazwischen."],
+      ["Von Herzen", "Wir freuen uns riesig, dir genau diesen Wunsch erfüllen zu dürfen – genieß jede Sekunde davon!"],
+      ["Von Herzen", "Bleib so kreativ, neugierig und voller Lebensfreude – du inspirierst uns jeden Tag."],
+      ["Von Herzen", "Ein riesiges Dankeschön an dich für alles, was du tust – oft auch ganz leise im Hintergrund."],
+      ["Von Herzen", "Möge dich immer genügend Rückenwind, Sonne im Gesicht und Frieden im Herzen begleiten."],
+      ["Von Herzen", "Wir lieben es, das Leben mit dir zu teilen – auf ein großartiges neues Lebensjahr!"],
+      ["Von Herzen", "Du bist der Ruhepol und gleichzeitig der Sonnenschein in unserer Mitte."],
+      ["Von Herzen", "Nimm dir in diesem Jahr immer wieder bewusst Zeit für deine Hobbys, deine Kreativität und deine Träume."],
+      ["Von Herzen", "Alles Gute für dich! Möge jeder Tag mindestens einen Grund zum Lächeln für dich bereithalten."],
+      ["Von Herzen", "Wir sind unglaublich stolz auf dich und deinen Weg – mach weiter genau so!"],
+      ["Von Herzen", "Heute und an jedem anderen Tag: Vergiss nie, wie wertvoll und geliebt du bist."],
+      ["Von Herzen", "Danke für jedes ehrliche Gespräch, jede Umarmung und jeden gemeinsamen Lieblingsmoment."],
+      ["Von Herzen", "Wir wünschen dir viel Leichtigkeit für die großen und kleinen Abenteuer, die vor dir liegen."],
+      ["Von Herzen", "Deine Kreativität und dein Blick für die schönen Dinge machen die Welt bunter."],
+      ["Von Herzen", "Lass dich feiern, lass dich verwöhnen und genieße dein neues Lebensjahr in vollen Zügen!"],
+      ["Von Herzen", "Wenn du mal eine Pause brauchst: Sag einfach Bescheid – wir halten dir immer den Rücken frei."],
+      ["Von Herzen", "Mögen dir im neuen Jahr stets Zeit für dich, gute Energie und tiefe Gelassenheit begegnen."],
+      ["Von Herzen", "Mit dir an unserer Seite fühlt sich selbst ein ganz normaler Tag besonders an."],
+      ["Von Herzen", "Du schenkst anderen so viel Licht – dieses Geschenk soll dir etwas davon zurückgeben."],
+      ["Von Herzen", "Auf viele weitere gemeinsame Erinnerungen, Ausflüge und glückliche Momente!"],
+      ["Von Herzen", "Wir wünschen dir immer ein warmes Herz, einen klaren Kopf und entspannte Schultern."],
+      ["Von Herzen", "Es ist ein echtes Geschenk, dich in unserem Leben zu haben."],
+      ["Von Herzen", "Möge dein neues Lebensjahr genauso harmonisch und schön werden wie deine liebsten Mandalas."],
+      ["Von Herzen", "Danke, dass du uns immer wieder zeigst, wie wichtig Achtsamkeit und Herzlichkeit sind."],
+      ["Von Herzen", "Du schaffst es immer wieder, aus kleinen Momenten etwas Besonderes zu zaubern."],
+      ["Von Herzen", "Wir drücken dich ganz fest – und freuen uns jetzt schon auf dein Strahlen nach dem Yoga-Wochenende!"],
+      ["Von Herzen", "Mögest du dich in diesem Jahr immer getragen, verstanden und vollkommen wohlfühlen."],
+      ["Von Herzen", "Dein Lachen ist eines unserer liebsten Geräusche auf der ganzen Welt."],
+      ["Von Herzen", "Bleib gesund, bleib mutig, bleib einfach wunderbar du selbst."],
+      ["Von Herzen", "Von ganzem Herzen: Happy Birthday und eine unvergessliche Auszeit!"],
+      ["Von Herzen", "Wir haben dich unendlich lieb – schön, dass wir diesen Weg gemeinsam gehen."]
+    ];
+
+    const KEY_DRAWN = 'auszeit_oracle_drawn_v1';
+    const KEY_LAST = 'auszeit_oracle_last_v1';
+    const KEY_DATE = 'auszeit_oracle_last_date_v1';
+
+    let drawnIds = JSON.parse(localStorage.getItem(KEY_DRAWN) || '[]');
+    const oracleCard = document.getElementById('oracle-card');
+    const oracleCat = document.getElementById('oracle-cat');
+    const oracleText = document.getElementById('oracle-text');
+    const oracleNum = document.getElementById('oracle-num');
+    const oracleProgress = document.getElementById('oracle-progress');
+    const todayBadge = document.getElementById('today-badge');
+
+    function todayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function updateOracleUI(idx) {
+      const total = ORACLE_CARDS.length;
+      const left = total - drawnIds.length;
+      oracleProgress.textContent = `Karte ${drawnIds.length} von ${total} · Noch ${left} ungelesen`;
+      todayBadge.classList.toggle('show', localStorage.getItem(KEY_DATE) === todayKey());
+      if (idx !== null && ORACLE_CARDS[idx]) {
+        oracleCat.textContent = ORACLE_CARDS[idx][0];
+        oracleText.textContent = ORACLE_CARDS[idx][1];
+        oracleNum.textContent = `Karte #${idx + 1} von ${total}`;
+      }
+    }
+
+    function drawNewCard() {
+      const total = ORACLE_CARDS.length;
+      if (drawnIds.length >= total) drawnIds = [];
+      const remaining = [];
+      for (let i = 0; i < total; i++) {
+        if (!drawnIds.includes(i)) remaining.push(i);
+      }
+      const pick = remaining[Math.floor(Math.random() * remaining.length)];
+      drawnIds.push(pick);
+      localStorage.setItem(KEY_DRAWN, JSON.stringify(drawnIds));
+      localStorage.setItem(KEY_LAST, String(pick));
+      localStorage.setItem(KEY_DATE, todayKey());
+
+      oracleCard.classList.remove('flipped');
+      setTimeout(() => {
+        updateOracleUI(pick);
+        oracleCard.classList.add('flipped');
+      }, 180);
+    }
+
+    // Restore last drawn card if available
+    const savedLast = localStorage.getItem(KEY_LAST);
+    if (savedLast !== null && ORACLE_CARDS[Number(savedLast)]) {
+      updateOracleUI(Number(savedLast));
+      oracleCard.classList.add('flipped');
+    } else {
+      updateOracleUI(null);
+    }
+
+    document.getElementById('draw-card-btn').onclick = drawNewCard;
+    document.getElementById('oracle-scene').onclick = () => {
+      if (!oracleCard.classList.contains('flipped')) drawNewCard();
+      else oracleCard.classList.toggle('flipped');
+    };
+    document.getElementById('oracle-reset').onclick = () => {
+      drawnIds = [];
+      localStorage.removeItem(KEY_DRAWN);
+      localStorage.removeItem(KEY_LAST);
+      localStorage.removeItem(KEY_DATE);
+      oracleCard.classList.remove('flipped');
+      updateOracleUI(null);
+    };
+
+    /* ======================== 5. HIGH-DETAIL PROCEDURAL SVG STUDIO ======================== */
+    const PALETTE = [
+      '#C4785B', '#E0A890', '#D9B382', '#8FA68E', '#5B7A67',
+      '#7B9EA8', '#A6889B', '#D49A6A', '#E8D5C4', '#6E5042', '#FFFFFF'
+    ];
+
+    let activeColor = PALETTE[0];
+    let currentStyle = 'mandala';
+    let currentFrame = 'arch';
+    let detailLevel = 4;
+    let symmetry = 12;
+    let seed = Math.floor(Math.random() * 99999);
+    let undoStack = [];
+
+    const svgEl = document.getElementById('art-svg');
+    const NS = 'http://www.w3.org/2000/svg';
+
+    // Seeded RNG
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function el(tag, attrs = {}, parent = null) {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function makePaintable(node) {
+      node.classList.add('paintable');
+      if (!node.getAttribute('fill')) node.setAttribute('fill', '#FFFFFF');
+      if (!node.getAttribute('stroke')) node.setAttribute('stroke', '#2B211C');
+      if (!node.getAttribute('stroke-width')) node.setAttribute('stroke-width', '1.35');
+      node.setAttribute('stroke-linejoin', 'round');
+      node.setAttribute('stroke-linecap', 'round');
+      node.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const prev = node.getAttribute('fill') || '#FFFFFF';
+        if (prev === activeColor) return;
+        undoStack.push({ node, prev });
+        node.setAttribute('fill', activeColor);
+      });
+      return node;
+    }
+
+    function polar(cx, cy, r, deg) {
+      const rad = (deg - 90) * Math.PI / 180;
+      return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+    }
+
+    /* --- STYLE 1: HIGH-DETAIL MANDALA --- */
+    function buildMandala(root, rng) {
+      const cx = 300, cy = 380;
+      const n = symmetry;
+      const step = 360 / n;
+      const ringCount = 5 + detailLevel * 2; // up to 15 nested rings
+      const maxR = 272;
+
+      // Outer framing circle
+      makePaintable(el('circle', { cx, cy, r: maxR + 8, 'stroke-width': '2' }, root));
+
+      const radii = [];
+      for (let i = 0; i <= ringCount; i++) {
+        radii.push(18 + (maxR - 18) * Math.pow(i / ringCount, 1.06));
+      }
+
+      // Draw rings from outer to inner so inner petals layer cleanly
+      for (let rIdx = ringCount; rIdx >= 1; rIdx--) {
+        const rOut = radii[rIdx];
+        const rIn = radii[rIdx - 1];
+        const rMid = (rOut + rIn) / 2;
+        const type = Math.floor(rng() * 5);
+        const offset = (rIdx % 2 === 0) ? step / 2 : 0;
+
+        // Base ring band split into n segments
+        for (let k = 0; k < n; k++) {
+          const a1 = k * step + offset;
+          const a2 = (k + 1) * step + offset;
+          const aMid = (a1 + a2) / 2;
+          const [x1, y1] = polar(cx, cy, rIn, a1);
+          const [x2, y2] = polar(cx, cy, rOut, a1);
+          const [x3, y3] = polar(cx, cy, rOut, a2);
+          const [x4, y4] = polar(cx, cy, rIn, a2);
+          const d = `M ${x1} ${y1} L ${x2} ${y2} A ${rOut} ${rOut} 0 0 1 ${x3} ${y3} L ${x4} ${y4} A ${rIn} ${rIn} 0 0 0 ${x1} ${y1} Z`;
+          makePaintable(el('path', { d }, root));
+
+          if (type === 0) {
+            // Double-layered lotus petal (split left/right for extra detail)
+            const [bx, by] = polar(cx, cy, rIn, aMid);
+            const [tx, ty] = polar(cx, cy, rOut, aMid);
+            const [c1x, c1y] = polar(cx, cy, rMid, a1 + step * 0.12);
+            const [c2x, c2y] = polar(cx, cy, rMid, a2 - step * 0.12);
+            makePaintable(el('path', { d: `M ${bx} ${by} Q ${c1x} ${c1y} ${tx} ${ty} L ${bx} ${by} Z` }, root));
+            makePaintable(el('path', { d: `M ${bx} ${by} Q ${c2x} ${c2y} ${tx} ${ty} L ${bx} ${by} Z` }, root));
+          } else if (type === 1) {
+            // 4-facet diamond
+            const [bx, by] = polar(cx, cy, rIn, aMid);
+            const [tx, ty] = polar(cx, cy, rOut, aMid);
+            const [lx, ly] = polar(cx, cy, rMid, a1 + step * 0.1);
+            const [rx, ry] = polar(cx, cy, rMid, a2 - step * 0.1);
+            const [mx, my] = polar(cx, cy, rMid, aMid);
+            makePaintable(el('polygon', { points: `${bx},${by} ${lx},${ly} ${mx},${my}` }, root));
+            makePaintable(el('polygon', { points: `${bx},${by} ${rx},${ry} ${mx},${my}` }, root));
+            makePaintable(el('polygon', { points: `${tx},${ty} ${lx},${ly} ${mx},${my}` }, root));
+            makePaintable(el('polygon', { points: `${tx},${ty} ${rx},${ry} ${mx},${my}` }, root));
+          } else if (type === 2) {
+            // Scallop arch + inner bead
+            const [lx, ly] = polar(cx, cy, rIn, a1);
+            const [rx, ry] = polar(cx, cy, rIn, a2);
+            const [cx1, cy1] = polar(cx, cy, rOut * 1.03, aMid);
+            makePaintable(el('path', { d: `M ${lx} ${ly} Q ${cx1} ${cy1} ${rx} ${ry} Z` }, root));
+            const [px, py] = polar(cx, cy, rIn + (rOut - rIn) * 0.45, aMid);
+            makePaintable(el('circle', { cx: px, cy: py, r: Math.max(3.5, (rOut - rIn) * 0.22) }, root));
+          } else if (type === 3) {
+            // Geometric chevron / lattice
+            const [lx, ly] = polar(cx, cy, rIn, a1);
+            const [rx, ry] = polar(cx, cy, rIn, a2);
+            const [tx, ty] = polar(cx, cy, rOut, aMid);
+            makePaintable(el('polygon', { points: `${lx},${ly} ${tx},${ty} ${rx},${ry}` }, root));
+            const [t2x, t2y] = polar(cx, cy, rMid, aMid);
+            makePaintable(el('polygon', { points: `${lx},${ly} ${t2x},${t2y} ${rx},${ry}` }, root));
+          } else {
+            // Pearl crown (2 beads per sector)
+            const [p1x, p1y] = polar(cx, cy, rMid, a1 + step * 0.25);
+            const [p2x, p2y] = polar(cx, cy, rMid, a1 + step * 0.75);
+            const pr = Math.max(3, Math.min((rOut - rIn) * 0.34, (rMid * step * Math.PI / 180) * 0.22));
+            makePaintable(el('circle', { cx: p1x, cy: p1y, r: pr }, root));
+            makePaintable(el('circle', { cx: p2x, cy: p2y, r: pr }, root));
+          }
+        }
+      }
+
+      // Center rosette
+      for (let k = 0; k < n; k++) {
+        const a1 = k * step, a2 = (k + 1) * step;
+        const [x1, y1] = polar(cx, cy, 18, a1);
+        const [x2, y2] = polar(cx, cy, 18, a2);
+        makePaintable(el('polygon', { points: `${cx},${cy} ${x1},${y1} ${x2},${y2}` }, root));
+      }
+      makePaintable(el('circle', { cx, cy, r: 7 }, root));
+    }
+
+    /* --- FRAME HELPER FOR LANDSCAPES --- */
+    function setupClipFrame(root) {
+      const defs = el('defs', {}, root);
+      const clip = el('clipPath', { id: 'frame-clip' }, defs);
+      let framePath = '';
+      if (currentFrame === 'arch') {
+        framePath = 'M 60 710 L 60 290 A 240 240 0 0 1 540 290 L 540 710 Z';
+        el('path', { d: framePath }, clip);
+      } else if (currentFrame === 'circle') {
+        el('circle', { cx: 300, cy: 380, r: 265 }, clip);
+      } else {
+        el('rect', { x: 50, y: 50, width: 500, height: 660, rx: 14 }, clip);
+      }
+      const g = el('g', { 'clip-path': 'url(#frame-clip)' }, root);
+      // Frame border added last via callback
+      const drawBorder = () => {
+        if (currentFrame === 'arch') el('path', { d: framePath, fill: 'none', stroke: '#2B211C', 'stroke-width': '3' }, root);
+        else if (currentFrame === 'circle') el('circle', { cx: 300, cy: 380, r: 265, fill: 'none', stroke: '#2B211C', 'stroke-width': '3' }, root);
+        else el('rect', { x: 50, y: 50, width: 500, height: 660, rx: 14, fill: 'none', stroke: '#2B211C', 'stroke-width': '3' }, root);
+      };
+      return { g, drawBorder };
+    }
+
+    /* --- STYLE 2: FACETED MOUNTAINS & STAINED-GLASS SKY --- */
+    function buildMountains(root, rng) {
+      const { g, drawBorder } = setupClipFrame(root);
+      const sunX = 190 + rng() * 220;
+      const sunY = 195 + rng() * 65;
+
+      // Stained-glass sun rays & concentric sky bands
+      const rays = 10 + detailLevel * 4;
+      const bands = [45, 95, 165, 260, 420];
+      for (let b = bands.length - 1; b >= 1; b--) {
+        for (let i = 0; i < rays; i++) {
+          const a1 = (i * 360) / rays;
+          const a2 = ((i + 1) * 360) / rays;
+          const [x1, y1] = polar(sunX, sunY, bands[b - 1], a1);
+          const [x2, y2] = polar(sunX, sunY, bands[b], a1);
+          const [x3, y3] = polar(sunX, sunY, bands[b], a2);
+          const [x4, y4] = polar(sunX, sunY, bands[b - 1], a2);
+          makePaintable(el('polygon', { points: `${x1},${y1} ${x2},${y2} ${x3},${y3} ${x4},${y4}` }, g));
+        }
+      }
+      makePaintable(el('circle', { cx: sunX, cy: sunY, r: 45 }, g));
+      makePaintable(el('circle', { cx: sunX, cy: sunY, r: 22 }, g));
+
+      // Multi-layered faceted mountain ranges
+      const layers = 3 + Math.min(3, detailLevel);
+      for (let l = 0; l < layers; l++) {
+        const baseY = 345 + l * 62;
+        const peakCount = 3 + l + Math.floor(detailLevel / 2);
+        const pts = [[0, baseY + 120]];
+        for (let p = 0; p <= peakCount; p++) {
+          const px = (600 / peakCount) * p;
+          const py = baseY - (p % 2 === 1 ? (55 + rng() * 75) : (5 + rng() * 28));
+          pts.push([px, py]);
+        }
+        pts.push([600, baseY + 120]);
+
+        // Subdivide each ridge triangle into faceted polygons
+        for (let p = 1; p < pts.length - 2; p++) {
+          const [x1, y1] = pts[p];
+          const [x2, y2] = pts[p + 1];
+          const xm = (x1 + x2) / 2;
+          const ym = (y1 + y2) / 2;
+          const footY = baseY + 125;
+          makePaintable(el('polygon', { points: `${x1},${y1} ${xm},${ym} ${xm},${footY} ${x1},${footY}` }, g));
+          makePaintable(el('polygon', { points: `${xm},${ym} ${x2},${y2} ${x2},${footY} ${xm},${footY}` }, g));
+          if (detailLevel >= 3) {
+            const subY = (y1 + footY) / 2;
+            makePaintable(el('polygon', { points: `${x1},${subY} ${xm},${ym + 35} ${x2},${subY} ${xm},${footY}` }, g));
+          }
+        }
+      }
+
+      // Segmented winding river / meadow bands in foreground
+      const rows = 5 + detailLevel;
+      for (let r = 0; r < rows; r++) {
+        const y1 = 560 + (r * 165) / rows;
+        const y2 = 560 + ((r + 1) * 165) / rows;
+        const drift = Math.sin(r * 0.9) * 35;
+        const rxL = 245 + drift - r * 10;
+        const rxR = 355 + drift + r * 10;
+        makePaintable(el('polygon', { points: `0,${y1} ${rxL},${y1} ${rxL - 8},${y2} 0,${y2}` }, g));
+        makePaintable(el('polygon', { points: `${rxL},${y1} ${rxR},${y1} ${rxR + 8},${y2} ${rxL - 8},${y2}` }, g));
+        makePaintable(el('polygon', { points: `${rxR},${y1} 600,${y1} 600,${y2} ${rxR + 8},${y2}` }, g));
+      }
+      drawBorder();
+    }
+
+    /* --- STYLE 3: OCEAN, MOON & ZENTANGLE SEIGAIHA WAVES --- */
+    function buildOcean(root, rng) {
+      const { g, drawBorder } = setupClipFrame(root);
+      const mx = 300, my = 215;
+
+      // Starry segmented night sky
+      const skyRings = 4 + detailLevel;
+      const skySectors = 10 + detailLevel * 2;
+      for (let r = skyRings; r >= 1; r--) {
+        const rOut = 60 + r * 42;
+        const rIn = 60 + (r - 1) * 42;
+        for (let s = 0; s < skySectors; s++) {
+          const a1 = (s * 360) / skySectors;
+          const a2 = ((s + 1) * 360) / skySectors;
+          const [x1, y1] = polar(mx, my, rIn, a1);
+          const [x2, y2] = polar(mx, my, rOut, a1);
+          const [x3, y3] = polar(mx, my, rOut, a2);
+          const [x4, y4] = polar(mx, my, rIn, a2);
+          makePaintable(el('polygon', { points: `${x1},${y1} ${x2},${y2} ${x3},${y3} ${x4},${y4}` }, g));
+        }
+      }
+
+      // Faceted Moon
+      makePaintable(el('circle', { cx: mx, cy: my, r: 60 }, g));
+      for (let i = 0; i < 8; i++) {
+        const a1 = i * 45, a2 = (i + 1) * 45;
+        const [x1, y1] = polar(mx, my, 60, a1);
+        const [x2, y2] = polar(mx, my, 60, a2);
+        makePaintable(el('polygon', { points: `${mx},${my} ${x1},${y1} ${x2},${y2}` }, g));
+      }
+      makePaintable(el('circle', { cx: mx + 18, cy: my - 10, r: 36 }, g));
+
+      // Seigaiha Zentangle ocean waves
+      const waveRows = 6 + detailLevel * 2;
+      const waveR = Math.max(26, 54 - detailLevel * 4);
+      const startY = 395;
+      for (let row = 0; row < waveRows; row++) {
+        const y = startY + row * (waveR * 0.72);
+        const shift = (row % 2) * waveR;
+        for (let x = -waveR; x <= 600 + waveR; x += waveR * 2) {
+          const rings = 2 + Math.floor(detailLevel / 2);
+          for (let k = rings; k >= 1; k--) {
+            const rr = (waveR * k) / rings;
+            makePaintable(el('circle', { cx: x + shift, cy: y, r: rr }, g));
+          }
+        }
+      }
+      drawBorder();
+    }
+
+    /* --- STYLE 4: ZEN GARDEN & LOTUS --- */
+    function buildZen(root, rng) {
+      const { g, drawBorder } = setupClipFrame(root);
+
+      // Raked sand horizontal bands subdivided into tiles
+      const sandRows = 12 + detailLevel * 3;
+      for (let i = 0; i < sandRows; i++) {
+        const y1 = 40 + (i * 680) / sandRows;
+        const y2 = 40 + ((i + 1) * 680) / sandRows;
+        const cols = 4 + detailLevel;
+        for (let c = 0; c < cols; c++) {
+          const x1 = (c * 600) / cols;
+          const x2 = ((c + 1) * 600) / cols;
+          const wave = Math.sin(i * 0.7 + c) * 6;
+          makePaintable(el('polygon', { points: `${x1},${y1 + wave} ${x2},${y1 - wave} ${x2},${y2 - wave} ${x1},${y2 + wave}` }, g));
+        }
+      }
+
+      // Concentric raked circles around 3 zen stones
+      const stones = [
+        { cx: 190, cy: 250, r: 44 },
+        { cx: 420, cy: 290, r: 34 },
+        { cx: 300, cy: 525, r: 62 }
+      ];
+      stones.forEach(st => {
+        const ripples = 2 + detailLevel;
+        for (let k = ripples; k >= 1; k--) {
+          const rr = st.r + k * 14;
+          const segs = 8 + detailLevel * 2;
+          for (let s = 0; s < segs; s++) {
+            const a1 = (s * 360) / segs, a2 = ((s + 1) * 360) / segs;
+            const [x1, y1] = polar(st.cx, st.cy, rr - 14, a1);
+            const [x2, y2] = polar(st.cx, st.cy, rr, a1);
+            const [x3, y3] = polar(st.cx, st.cy, rr, a2);
+            const [x4, y4] = polar(st.cx, st.cy, rr - 14, a2);
+            makePaintable(el('polygon', { points: `${x1},${y1} ${x2},${y2} ${x3},${y3} ${x4},${y4}` }, g));
+          }
+        }
+        // Faceted zen stone
+        makePaintable(el('circle', { cx: st.cx, cy: st.cy, r: st.r }, g));
+        for (let s = 0; s < 6; s++) {
+          const [x1, y1] = polar(st.cx, st.cy, st.r, s * 60);
+          const [x2, y2] = polar(st.cx, st.cy, st.r, (s + 1) * 60);
+          makePaintable(el('polygon', { points: `${st.cx},${st.cy} ${x1},${y1} ${x2},${y2}` }, g));
+        }
+      });
+
+      // Center detailed Lotus
+      const lx = 300, ly = 525;
+      const petals = 8 + detailLevel * 2;
+      for (let layer = 2; layer >= 1; layer--) {
+        const len = layer === 2 ? 78 : 48;
+        for (let p = 0; p < petals; p++) {
+          const ang = (p * 360) / petals + (layer === 1 ? 180 / petals : 0);
+          const [tx, ty] = polar(lx, ly, len, ang);
+          const [c1x, c1y] = polar(lx, ly, len * 0.55, ang - 14);
+          const [c2x, c2y] = polar(lx, ly, len * 0.55, ang + 14);
+          makePaintable(el('path', { d: `M ${lx} ${ly} Q ${c1x} ${c1y} ${tx} ${ty} L ${lx} ${ly} Z` }, g));
+          makePaintable(el('path', { d: `M ${lx} ${ly} Q ${c2x} ${c2y} ${tx} ${ty} L ${lx} ${ly} Z` }, g));
+        }
+      }
+      makePaintable(el('circle', { cx: lx, cy: ly, r: 14 }, g));
+      drawBorder();
+    }
+
+    /* --- STYLE 5: BOTANICAL DREAM FOREST --- */
+    function buildForest(root, rng) {
+      const { g, drawBorder } = setupClipFrame(root);
+
+      // Soft mosaic background
+      const gridX = 5 + detailLevel;
+      const gridY = 6 + detailLevel;
+      for (let y = 0; y < gridY; y++) {
+        for (let x = 0; x < gridX; x++) {
+          const x1 = (x * 600) / gridX, x2 = ((x + 1) * 600) / gridX;
+          const y1 = 40 + (y * 680) / gridY, y2 = 40 + ((y + 1) * 680) / gridY;
+          makePaintable(el('rect', { x: x1, y: y1, width: x2 - x1, height: y2 - y1 }, g));
+        }
+      }
+
+      // Detailed veined leaves along curved botanical stems
+      const stems = 4 + detailLevel;
+      for (let s = 0; s < stems; s++) {
+        const bx = 90 + (s * 420) / (stems - 1);
+        const topY = 140 + rng() * 140;
+        const bend = (rng() - 0.5) * 120;
+        el('path', {
+          d: `M ${bx} 720 Q ${bx + bend} ${(720 + topY) / 2} ${bx + bend * 0.4} ${topY}`,
+          fill: 'none', stroke: '#2B211C', 'stroke-width': '2.2'
+        }, g);
+
+        const leaves = 5 + detailLevel * 2;
+        for (let i = 1; i <= leaves; i++) {
+          const t = i / (leaves + 1);
+          const lx = (1 - t) * (1 - t) * bx + 2 * (1 - t) * t * (bx + bend) + t * t * (bx + bend * 0.4);
+          const ly = (1 - t) * (1 - t) * 720 + 2 * (1 - t) * t * ((720 + topY) / 2) + t * t * topY;
+          const side = i % 2 === 0 ? 1 : -1;
+          const len = 36 + (1 - t * 0.4) * 34;
+          const ang = side * (48 + rng() * 20);
+          const [tx, ty] = polar(lx, ly, len, ang);
+          const [c1x, c1y] = polar(lx, ly, len * 0.55, ang - 24);
+          const [c2x, c2y] = polar(lx, ly, len * 0.55, ang + 24);
+          // Split leaf along center vein into 2 paintable halves
+          makePaintable(el('path', { d: `M ${lx} ${ly} Q ${c1x} ${c1y} ${tx} ${ty} L ${lx} ${ly} Z` }, g));
+          makePaintable(el('path', { d: `M ${lx} ${ly} Q ${c2x} ${c2y} ${tx} ${ty} L ${lx} ${ly} Z` }, g));
+        }
+
+        // Blossom at top of stem
+        const fx = bx + bend * 0.4, fy = topY;
+        for (let p = 0; p < 8; p++) {
+          const [px, py] = polar(fx, fy, 20, p * 45);
+          makePaintable(el('circle', { cx: px, cy: py, r: 9 }, g));
+        }
+        makePaintable(el('circle', { cx: fx, cy: fy, r: 10 }, g));
+      }
+      drawBorder();
+    }
+
+    function renderArt() {
+      svgEl.innerHTML = '';
+      undoStack = [];
+      const rng = mulberry32(seed);
+      el('rect', { x: 0, y: 0, width: 600, height: 760, fill: '#FFFFFF' }, svgEl);
+      if (currentStyle === 'mandala') buildMandala(svgEl, rng);
+      else if (currentStyle === 'mountains') buildMountains(svgEl, rng);
+      else if (currentStyle === 'ocean') buildOcean(svgEl, rng);
+      else if (currentStyle === 'zen') buildZen(svgEl, rng);
+      else buildForest(svgEl, rng);
+    }
+
+    // Build Palette UI
+    const paletteBar = document.getElementById('palette-bar');
+    PALETTE.forEach((col, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'swatch' + (i === 0 ? ' active' : '');
+      btn.style.background = col;
+      btn.title = col === '#FFFFFF' ? 'Radierer (Weiß)' : col;
+      btn.onclick = () => {
+        activeColor = col;
+        paletteBar.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+      };
+      paletteBar.appendChild(btn);
+    });
+    const customWrap = document.createElement('label');
+    customWrap.className = 'color-picker-wrap';
+    customWrap.innerHTML = `<input type="color" value="#C4785B" title="Eigene Farbe" />`;
+    customWrap.querySelector('input').oninput = (e) => {
+      activeColor = e.target.value;
+      paletteBar.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+    };
+    paletteBar.appendChild(customWrap);
+
+    // Style & Controls Listeners
+    document.querySelectorAll('#style-pills .pill').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#style-pills .pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentStyle = btn.dataset.style;
+        document.getElementById('sym-wrap').style.display = currentStyle === 'mandala' ? 'flex' : 'none';
+        document.getElementById('frame-wrap').style.display = currentStyle === 'mandala' ? 'none' : 'flex';
+        renderArt();
+      };
+    });
+
+    document.querySelectorAll('#frame-wrap .pill').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#frame-wrap .pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFrame = btn.dataset.frame;
+        renderArt();
+      };
+    });
+
+    document.getElementById('detail-range').oninput = (e) => {
+      detailLevel = Number(e.target.value);
+      document.getElementById('detail-val').textContent = detailLevel;
+      renderArt();
+    };
+
+    document.getElementById('sym-range').oninput = (e) => {
+      symmetry = Number(e.target.value);
+      document.getElementById('sym-val').textContent = symmetry;
+      renderArt();
+    };
+
+    document.getElementById('gen-btn').onclick = () => {
+      seed = Math.floor(Math.random() * 999999);
+      renderArt();
+    };
+
+    document.querySelectorAll('[data-zoom]').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('[data-zoom]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        svgEl.style.transform = `scale(${btn.dataset.zoom})`;
+      };
+    });
+
+    document.getElementById('undo-btn').onclick = () => {
+      const last = undoStack.pop();
+      if (last) last.node.setAttribute('fill', last.prev);
+    };
+
+    document.getElementById('clear-btn').onclick = () => {
+      svgEl.querySelectorAll('.paintable').forEach(n => n.setAttribute('fill', '#FFFFFF'));
+      undoStack = [];
+    };
+
+    document.getElementById('save-svg-btn').onclick = () => {
+      const blob = new Blob([svgEl.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ausmalbild-${currentStyle}.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById('print-btn').onclick = () => {
+      const keepColor = document.getElementById('print-color-check').checked;
+      document.body.classList.toggle('print-bw', !keepColor);
+      window.print();
+    };
+
+    // Initial render
+    renderArt();
+  </script>
+</body>
+</html>
